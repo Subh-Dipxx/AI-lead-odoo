@@ -1,0 +1,12 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ai_scrape_job_user,ai.scrape.job.user,model_ai_scrape_job,group_ai_lead_gen_user,1,1,1,0
+access_ai_scrape_job_manager,ai.scrape.job.manager,model_ai_scrape_job,group_ai_lead_gen_manager,1,1,1,1
+access_ai_scrape_job_log_user,ai.scrape.job.log.user,model_ai_scrape_job_log,group_ai_lead_gen_user,1,1,1,0
+access_ai_chat_conversation_user,ai.chat.conversation.user,model_ai_chat_conversation,group_ai_lead_gen_user,1,1,1,1
+access_ai_chat_message_user,ai.chat.message.user,model_ai_chat_message,group_ai_lead_gen_user,1,1,1,1
+access_ai_sequence_step_template_user,ai.sequence.step.template.user,model_ai_sequence_step_template,group_ai_lead_gen_user,1,0,0,0
+access_ai_sequence_step_template_manager,ai.sequence.step.template.manager,model_ai_sequence_step_template,group_ai_lead_gen_manager,1,1,1,1
+access_ai_sequence_step_instance_user,ai.sequence.step.instance.user,model_ai_sequence_step_instance,group_ai_lead_gen_user,1,1,1,0
+access_ai_lead_bulk_convert_wizard,ai.lead.bulk.convert.wizard,model_ai_lead_bulk_convert_wizard,group_ai_lead_gen_user,1,1,1,1
+access_ai_scrape_candidate_user,ai.scrape.candidate.user,model_ai_scrape_candidate,group_ai_lead_gen_user,1,1,1,1
+access_ai_scrape_candidate_manager,ai.scrape.candidate.manager,model_ai_scrape_candidate,group_ai_lead_gen_manager,1,1,1,1

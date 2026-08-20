@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ai_lead_merge_wizard_form" model="ir.ui.view">
+        <field name="name">ai.lead.merge.wizard.form</field>
+        <field name="model">ai.lead.merge.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Duplicate-Merge Assistant">
+                <field name="cluster_ids_json" invisible="1"/>
+                <field name="proposal_html" readonly="1"/>
+                <footer>
+                    <button name="action_scan" type="object" string="Scan for Duplicates" class="btn-secondary"/>
+                    <button name="action_merge_all" type="object" string="Merge All Proposed" class="btn-primary"
+                            invisible="not cluster_ids_json"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ai_lead_merge_wizard" model="ir.actions.act_window">
+        <field name="name">Duplicate-Merge Assistant</field>
+        <field name="res_model">ai.lead.merge.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="crm.model_crm_lead"/>
+        <field name="binding_view_types">list</field>
+    </record>
+</odoo>

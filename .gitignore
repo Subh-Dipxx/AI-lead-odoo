@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.DS_Store
+*.log
+.node_modules/node_modules/
+node_modules/
+.env
+__pycache__/
+*.pyc
+.vscode/
+cursor already closed
+completed
+running

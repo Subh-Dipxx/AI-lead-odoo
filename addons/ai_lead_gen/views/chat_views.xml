@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_ai_chat_assistant" model="ir.actions.client">
+        <field name="name">AI Lead Assistant</field>
+        <field name="tag">ai_lead_gen.chat_widget</field>
+    </record>
+
+    <record id="ai_chat_conversation_list_view" model="ir.ui.view">
+        <field name="name">ai.chat.conversation.list</field>
+        <field name="model">ai.chat.conversation</field>
+        <field name="arch" type="xml">
+            <tree string="Conversations">
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="write_date"/>
+            </tree>
+        </field>
+    </record>
+</odoo>

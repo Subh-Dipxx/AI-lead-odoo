@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_demo_dummy" model="product.product">
+        <field name="name">AI Lead Gen — Starter Package (Demo)</field>
+        <field name="type">service</field>
+        <field name="list_price">499.0</field>
+        <field name="sale_ok">True</field>
+        <field name="purchase_ok">False</field>
+    </record>
+</odoo>

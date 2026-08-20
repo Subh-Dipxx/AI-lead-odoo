@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ai_sequence_step_template_list_view" model="ir.ui.view">
+        <field name="name">ai.sequence.step.template.list</field>
+        <field name="model">ai.sequence.step.template</field>
+        <field name="arch" type="xml">
+            <tree string="Sequence Steps" editable="bottom">
+                <field name="day_offset"/>
+                <field name="name"/>
+                <field name="activity_type"/>
+                <field name="message_template"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_ai_sequence_step_template" model="ir.actions.act_window">
+        <field name="name">Follow-up Sequence Steps</field>
+        <field name="res_model">ai.sequence.step.template</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

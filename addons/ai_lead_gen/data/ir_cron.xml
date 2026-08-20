@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ir_cron_run_scrape_jobs" model="ir.cron">
+        <field name="name">AI Lead Gen: Run Pending Scrape Jobs</field>
+        <field name="model_id" ref="model_ai_scrape_job"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_run_pending_jobs()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+        <field name="numbercall">-1</field>
+        <field name="doall" eval="False"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="ir_cron_rescore_all_leads" model="ir.cron">
+        <field name="name">AI Lead Gen: Rescore Leads (batched)</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="state">code</field>
+        <field name="code">model.action_rescore_batch_cron()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">2</field>
+        <field name="interval_type">minutes</field>
+        <field name="numbercall">-1</field>
+        <field name="doall" eval="False"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="ir_cron_run_sequence_steps" model="ir.cron">
+        <field name="name">AI Lead Gen: Run Due Follow-up Sequence Steps</field>
+        <field name="model_id" ref="model_ai_sequence_step_instance"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_run_due_steps()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="numbercall">-1</field>
+        <field name="doall" eval="False"/>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

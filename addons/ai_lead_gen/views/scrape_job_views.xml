@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Scrape Jobs List -->
+    <record id="ai_scrape_job_list_view" model="ir.ui.view">
+        <field name="name">ai.scrape.job.list</field>
+        <field name="model">ai.scrape.job</field>
+        <field name="arch" type="xml">
+            <tree string="Scrape Jobs">
+                <field name="name"/>
+                <field name="target_profile"/>
+                <field name="state"
+                       decoration-success="state == 'done'"
+                       decoration-danger="state == 'error'"
+                       decoration-info="state == 'running'"/>
+                <field name="progress_percent" widget="progressbar"/>
+                <field name="companies_visited"/>
+                <field name="companies_extracted"/>
+                <field name="leads_created"/>
+                <field name="leads_deduped"/>
+                <field name="leads_imported"/>
+                <field name="create_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Scrape Job Form: Modern Scraping Dashboard -->
+    <record id="ai_scrape_job_form_view" model="ir.ui.view">
+        <field name="name">ai.scrape.job.form</field>
+        <field name="model">ai.scrape.job</field>
+        <field name="arch" type="xml">
+
+            <form string="Scrape Job Dashboard" js_class="ai_scrape_job_form">
+
+                <header>
+                    <button name="action_start"
+                            type="object"
+                            string="Start Scraping"
+                            class="btn-primary"
+                            invisible="state not in ('draft','paused','cancelled')"/>
+
+                    <button name="action_start"
+                            type="object"
+                            string="Restart Scraping"
+                            class="btn-primary"
+                            invisible="state != 'error'"/>
+
+                    <button name="action_cancel"
+                            type="object"
+                            string="Stop Scraping"
+                            class="btn-danger"
+                            invisible="state not in ('queued','running')"/>
+
+                    <button name="action_import_selected_candidates"
+                            type="object"
+                            string="Import Selected"
+                            class="btn-primary"
+                            invisible="state == 'running'"/>
+
+                    <button name="action_import_all_valid_candidates"
+                            type="object"
+                            string="Import All Valid Leads"
+                            class="btn-success"
+                            invisible="state == 'running'"/>
+
+                    <button name="action_view_leads"
+                            type="object"
+                            string="View CRM Leads"
+                            class="btn-secondary"/>
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,running,done"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_leads"
+                                type="object"
+                                class="oe_statbutton"
+                                icon="fa-building-o">
+                            <field name="leads_imported" widget="statinfo" string="CRM Leads"/>
+                        </button>
+                    </div>
+
+                    <!-- 1. SCRAPE CONFIGURATION -->
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="e.g. AI Startups London Scraping Run"/>
+                        </h1>
+                    </div>
+
+                    <group string="1. Scrape Configuration">
+                        <field name="target_profile"
+                               placeholder="e.g. AI startups hiring software engineers in London"
+                               string="Search / Lead Query"/>
+
+                        <group>
+                            <field name="target_valid_leads" string="Target Valid Leads"/>
+                            <field name="max_search_pages" string="Search Pages Count"/>
+                        </group>
+
+                        <group>
+                            <field name="location_filter" placeholder="e.g. London, UK"/>
+                            <field name="industry_filter" placeholder="e.g. AI / Software Engineering"/>
+                        </group>
+                    </group>
+
+                    <!-- 2. SCRAPING STATUS & METRICS -->
+                    <group string="2. Live Scraping Status">
+                        <field name="progress_percent" widget="progressbar" string="Overall Progress"/>
+
+                        <group string="Summary Metrics">
+                            <field name="companies_visited" string="Companies Visited"/>
+                            <field name="companies_extracted" string="Candidates Found"/>
+                            <field name="leads_created" string="Accepted"/>
+                        </group>
+
+                        <group string="Quality Breakdown">
+                            <field name="leads_deduped" string="Duplicates"/>
+                            <field name="leads_rejected" string="Rejected"/>
+                            <field name="leads_imported" string="Imported"/>
+                        </group>
+
+                        <group string="Current Activity">
+                            <field name="search_page" string="Current Search Page"/>
+                            <field name="current_processing_url" string="Processing URL"/>
+                        </group>
+                    </group>
+
+                    <group string="Execution Error" invisible="state != 'error'">
+                        <field name="error_message" readonly="1"/>
+                    </group>
+
+                    <!-- 3. RESULTS TABLE & LOGS -->
+                    <notebook>
+                        <page string="Extracted Results" name="candidates">
+                            <field name="candidate_ids" widget="one2many">
+                                <tree editable="bottom" decoration-muted="state == 'duplicate'" decoration-success="state == 'imported'">
+                                    <field name="selected"/>
+                                    <field name="name" string="Company"/>
+                                    <field name="website" widget="url"/>
+                                    <field name="source_url" widget="url" string="Source URL"/>
+                                    <field name="location"/>
+                                    <field name="industry"/>
+                                    <field name="hiring_evidence"/>
+                                    <field name="ai_score" widget="progressbar"/>
+                                    <field name="ai_score_band" widget="badge"
+                                           decoration-success="ai_score_band == 'excellent'"
+                                           decoration-info="ai_score_band == 'good'"
+                                           decoration-warning="ai_score_band == 'moderate'"
+                                           decoration-danger="ai_score_band == 'low'"/>
+                                    <field name="ai_confidence_score" string="Confidence"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'imported'"
+                                           decoration-info="state == 'candidate'"
+                                           decoration-warning="state == 'duplicate'"
+                                           decoration-danger="state == 'rejected'"/>
+                                    <field name="rejection_reason" string="Rejection Reason"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="4. Scraping Logs" name="logs">
+                            <field name="log_ids" readonly="1">
+                                <tree>
+                                    <field name="create_date" string="Timestamp"/>
+                                    <field name="message" string="Log Message"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+
+                </sheet>
+
+            </form>
+
+        </field>
+    </record>
+
+    <!-- Scrape Jobs Action -->
+    <record id="action_ai_scrape_job" model="ir.actions.act_window">
+        <field name="name">Scrape Jobs Dashboard</field>
+        <field name="res_model">ai.scrape.job</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{}</field>
+    </record>
+
+</odoo>

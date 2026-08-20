@@ -1,0 +1,59 @@
+#!/bin/sh
+set -e
+
+# Wrapper: run docker compose (or docker-compose) with the provided args,
+# then print the local UI URL and odoo container status.
+# Usage: ./docker-compose-url up -d
+
+# Detect compose command
+if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1 2>/dev/null; then
+  COMPOSE_CMD="docker compose"
+elif command -v docker-compose >/dev/null 2>&1; then
+  COMPOSE_CMD="docker-compose"
+else
+  echo "Error: neither 'docker compose' nor 'docker-compose' is available." >&2
+  exit 1
+fi
+
+# Run docker compose with passed args
+echo "Running: $COMPOSE_CMD $*"
+$COMPOSE_CMD "$@"
+rc=$?
+
+# After compose completes, show helpful info
+echo
+if [ $rc -ne 0 ]; then
+  echo "docker compose exited with code $rc"
+  exit $rc
+fi
+
+# Show odoo service status if present
+echo "========================================="
+echo "AI Lead Gen - Helpful info"
+echo "========================================="
+
+# Try to show container status
+if command -v docker >/dev/null 2>&1; then
+  if docker ps --format '{{.Names}}' | grep -q 'ai_lead_gen_odoo'; then
+    echo "Odoo container:"
+    docker ps --filter "name=ai_lead_gen_odoo" --format '  {{.Names}}\t{{.Status}}\t{{.Ports}}'
+  fi
+fi
+
+# Print the UI URL (detect published host port for container port 8069)
+echo
+UI_URL="http://localhost:8069"
+if command -v docker >/dev/null 2>&1; then
+  CONTAINER=$(docker ps --filter "name=ai_lead_gen_odoo" --format '{{.Names}}' | head -n1)
+  if [ -n "$CONTAINER" ]; then
+    HOSTPORT=$(docker inspect --format '{{(index (index .NetworkSettings.Ports "8069/tcp") 0).HostPort}}' "$CONTAINER" 2>/dev/null || true)
+    if [ -n "$HOSTPORT" ] && [ "$HOSTPORT" != "<nil>" ]; then
+      UI_URL="http://localhost:${HOSTPORT}"
+    fi
+  fi
+fi
+
+echo "📱 UI URL: $UI_URL"
+
+echo "To follow logs: $COMPOSE_CMD logs -f odoo"
+exit 0

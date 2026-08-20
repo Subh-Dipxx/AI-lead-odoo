@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sortable, paginated ranked list view over hundreds of leads -->
+    <record id="crm_lead_ai_ranked_list_view" model="ir.ui.view">
+        <field name="name">crm.lead.ai.ranked.list</field>
+        <field name="model">crm.lead</field>
+        <field name="arch" type="xml">
+            <tree string="AI Ranked Leads" default_order="ai_score desc" limit="80">
+                <field name="name"/>
+                <field name="partner_name"/>
+                <field name="ai_industry"/>
+                <field name="ai_employee_count"/>
+                <field name="ai_score" widget="progressbar"/>
+                <field name="ai_score_band" decoration-success="ai_score_band=='hot'"
+                       decoration-warning="ai_score_band=='warm'" decoration-muted="ai_score_band=='cold'"/>
+                <field name="ai_next_action"/>
+                <field name="stage_id"/>
+                <field name="user_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="crm_lead_ai_ranked_search_view" model="ir.ui.view">
+        <field name="name">crm.lead.ai.ranked.search</field>
+        <field name="model">crm.lead</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="ai_industry"/>
+                <filter string="Hot" name="hot" domain="[('ai_score_band','=','hot')]"/>
+                <filter string="Warm" name="warm" domain="[('ai_score_band','=','warm')]"/>
+                <filter string="Cold" name="cold" domain="[('ai_score_band','=','cold')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Score Band" name="group_band" context="{'group_by': 'ai_score_band'}"/>
+                    <filter string="Industry" name="group_industry" context="{'group_by': 'ai_industry'}"/>
+                    <filter string="Stage" name="group_stage" context="{'group_by': 'stage_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_crm_lead_ai_ranked" model="ir.actions.act_window">
+        <field name="name">AI Ranked Leads</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">tree,form</field>
+        <field name="views" eval="[(ref('crm_lead_ai_ranked_list_view'), 'tree'), (False, 'form')]"/>
+        <field name="search_view_id" ref="crm_lead_ai_ranked_search_view"/>
+        <field name="context">{}</field>
+        <field name="domain">[('type', '=', 'opportunity')]</field>
+    </record>
+
+    <!-- Form view additions: explainable score breakdown + AI fields -->
+    <record id="crm_lead_ai_form_view" model="ir.ui.view">
+        <field name="name">crm.lead.ai.form.inherit</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="AI Insights" name="ai_insights">
+                    <group>
+                        <group string="Score">
+                            <field name="ai_score" widget="progressbar"/>
+                            <field name="ai_score_band"/>
+                            <field name="ai_next_action"/>
+                            <field name="ai_next_action_reason"/>
+                            <button name="action_recompute_score" type="object"
+                                    string="Recompute Score" class="btn-secondary"/>
+                        </group>
+                        <group string="Scrape Metadata &amp; Evidence">
+                            <field name="ai_source_url"/>
+                            <field name="ai_confidence_score"/>
+                            <field name="ai_page_type"/>
+                            <field name="ai_scrape_timestamp"/>
+                            <field name="ai_industry"/>
+                            <field name="ai_employee_count"/>
+                            <field name="ai_engagement_signals"/>
+                            <field name="ai_location_evidence"/>
+                            <field name="ai_hiring_evidence"/>
+                        </group>
+                    </group>
+                    <group string="Explainable Score Breakdown">
+                        <field name="ai_score_breakdown_json" widget="text" readonly="1"/>
+                    </group>
+                    <group string="Follow-up Sequence">
+                        <field name="ai_sequence_active"/>
+                        <field name="ai_sequence_step_ids" readonly="1">
+                            <tree>
+                                <field name="template_id"/>
+                                <field name="scheduled_date"/>
+                                <field name="state"/>
+                            </tree>
+                        </field>
+                    </group>
+                    <button name="action_convert_to_customer" type="object"
+                            string="Convert to Customer + Sale Order" class="btn-primary"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

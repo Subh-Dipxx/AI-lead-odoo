@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Top-level App Root -->
+    <menuitem id="menu_ai_lead_gen_root" name="AI Lead Gen" sequence="15"/>
+
+    <!-- Main Navigation Submenus -->
+    <menuitem id="menu_ai_lead_gen_scrape_jobs" name="Scrape Jobs"
+              parent="menu_ai_lead_gen_root" action="action_ai_scrape_job" sequence="10"/>
+
+    <menuitem id="menu_ai_lead_gen_ranked_leads" name="Ranked Leads"
+              parent="menu_ai_lead_gen_root" action="action_crm_lead_ai_ranked" sequence="20"/>
+
+    <menuitem id="menu_ai_lead_gen_assistant" name="AI Assistant"
+              parent="menu_ai_lead_gen_root" action="action_ai_chat_assistant" sequence="30"/>
+
+    <!-- Configuration Category -->
+    <menuitem id="menu_ai_lead_gen_config_root" name="Configuration"
+              parent="menu_ai_lead_gen_root" sequence="40"
+              groups="ai_lead_gen.group_ai_lead_gen_manager"/>
+
+    <menuitem id="menu_ai_lead_gen_sequences" name="Sequence Steps"
+              parent="menu_ai_lead_gen_config_root" action="action_ai_sequence_step_template" sequence="10"
+              groups="ai_lead_gen.group_ai_lead_gen_manager"/>
+
+    <menuitem id="menu_ai_lead_gen_settings" name="Settings"
+              parent="menu_ai_lead_gen_config_root" action="action_ai_lead_gen_settings" sequence="20"
+              groups="ai_lead_gen.group_ai_lead_gen_manager"/>
+</odoo>

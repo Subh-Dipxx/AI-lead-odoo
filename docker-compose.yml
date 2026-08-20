@@ -1,0 +1,76 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:15
+    container_name: ai_lead_gen_db
+    environment:
+      POSTGRES_DB: odoo
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - odoo-db-data:/var/lib/postgresql/data/pgdata
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  odoo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ai-lead-gen-odoo:17.0
+    container_name: ai_lead_gen_odoo
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8069:8069"
+      - "8071:8071"
+      - "8072:8072"
+    env_file:
+      - .env
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: odoo
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      FIRECRAWL_API_KEY: ${FIRECRAWL_API_KEY:-}
+    volumes:
+      - ./addons:/mnt/extra-addons
+      - ./scripts:/scripts
+      - ./config/odoo.conf:/etc/odoo/odoo.conf
+      - odoo-web-data:/var/lib/odoo
+      - odoo-log-data:/var/log/odoo
+    command: ["bash", "/scripts/odoo-startup.sh"]
+    restart: unless-stopped
+
+  scraper_service:
+    build:
+      context: ./scraper_service
+      dockerfile: Dockerfile
+    container_name: ai_lead_gen_scraper_service
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+    restart: unless-stopped
+
+  announce_ui:
+    image: busybox:1.36
+    container_name: ai_lead_gen_announce
+    depends_on:
+      - odoo
+    entrypoint:
+      - sh
+      - -c
+      - "printf '=========================================\n🚀 Odoo AI Lead Gen started\n=========================================\n\n📱 UI URL: http://localhost:8069\n\n' && sleep 1"
+    restart: "no"
+
+volumes:
+  odoo-db-data:
+  odoo-web-data:
+  odoo-log-data:

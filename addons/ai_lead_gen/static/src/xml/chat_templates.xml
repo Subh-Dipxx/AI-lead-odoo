@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ai_lead_gen.ChatWidget">
+        <div class="ai-lead-chat d-flex flex-column h-100 p-3">
+            <div class="ai-lead-chat-messages flex-grow-1 overflow-auto mb-2">
+                <t t-foreach="state.messages" t-as="msg" t-key="msg_index">
+                    <div t-attf-class="ai-lead-chat-msg ai-lead-chat-msg-{{msg.role}} mb-2 p-2 rounded">
+                        <strong><t t-esc="msg.role === 'user' ? 'You' : 'Assistant'"/>:</strong>
+                        <span t-esc="msg.content"/>
+                    </div>
+                </t>
+            </div>
+
+            <div t-if="state.results.length" class="ai-lead-chat-results mb-2">
+                <table class="table table-sm">
+                    <thead><tr><th>Company</th><th>Industry</th><th>Score</th><th>Band</th></tr></thead>
+                    <tbody>
+                        <t t-foreach="state.results" t-as="lead" t-key="lead.id">
+                            <tr>
+                                <td t-esc="lead.name"/>
+                                <td t-esc="lead.industry"/>
+                                <td t-esc="lead.score"/>
+                                <td t-esc="lead.band"/>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+                <button t-if="state.hasMore" class="btn btn-sm btn-secondary" t-on-click="onShowMore">Show more</button>
+            </div>
+
+            <div t-if="state.pendingAction" class="ai-lead-chat-confirm mb-2 p-2 border rounded">
+                <button class="btn btn-sm btn-primary me-2" t-on-click="onConfirm">Confirm</button>
+                <button class="btn btn-sm btn-secondary" t-on-click="onCancelAction">Cancel</button>
+            </div>
+
+            <div class="ai-lead-chat-input d-flex">
+                <textarea class="form-control me-2" rows="1"
+                          t-model="state.input"
+                          t-on-keydown="onInputKeydown"
+                          placeholder="Ask for leads, e.g. 'find SaaS companies in Berlin hiring developers'"/>
+                <button class="btn btn-primary" t-on-click="onSend" t-att-disabled="state.streaming">Send</button>
+            </div>
+        </div>
+    </t>
+</templates>

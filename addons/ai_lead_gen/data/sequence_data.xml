@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_step_day0_email" model="ai.sequence.step.template">
+        <field name="name">Day 0 — Intro Email</field>
+        <field name="day_offset">0</field>
+        <field name="activity_type">email</field>
+        <field name="message_template">Hi {{contact_name}}, following up after finding {{company_name}} — thought this might be relevant given {{signal}}. Open to a quick chat?</field>
+    </record>
+    <record id="seq_step_day3_reminder" model="ai.sequence.step.template">
+        <field name="name">Day 3 — Reminder</field>
+        <field name="day_offset">3</field>
+        <field name="activity_type">reminder</field>
+        <field name="message_template">Just bumping this up in case it got buried — happy to share more details whenever suits.</field>
+    </record>
+    <record id="seq_step_day7_call" model="ai.sequence.step.template">
+        <field name="name">Day 7 — Follow-up Call</field>
+        <field name="day_offset">7</field>
+        <field name="activity_type">call</field>
+        <field name="message_template">Call to check interest and answer any questions before closing out this touch sequence.</field>
+    </record>
+</odoo>
